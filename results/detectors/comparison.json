@@ -1,0 +1,84 @@
+{
+  "order": [
+    "hemisphere",
+    "dipole"
+  ],
+  "thresholds": [
+    0.32887467322881125,
+    2.8540450508271906
+  ],
+  "validation_false_alarm": [
+    0.0478515625,
+    0.044921875
+  ],
+  "observed": [
+    0.31084859602326814,
+    2.609444449047855
+  ],
+  "upper_p": [
+    0.08201122772760557,
+    0.08762509153038808
+  ],
+  "rows": [
+    {
+      "A": 0.0,
+      "hemisphere": 0.04296875,
+      "dipole": 0.041015625,
+      "dipole_only": 15,
+      "hemisphere_only": 17,
+      "difference": -0.001953125,
+      "interval": [
+        -0.0146484375,
+        0.009765625
+      ]
+    },
+    {
+      "A": 0.05,
+      "hemisphere": 0.056640625,
+      "dipole": 0.0546875,
+      "dipole_only": 22,
+      "hemisphere_only": 24,
+      "difference": -0.001953125,
+      "interval": [
+        -0.015625,
+        0.015625
+      ]
+    },
+    {
+      "A": 0.1,
+      "hemisphere": 0.0810546875,
+      "dipole": 0.0966796875,
+      "dipole_only": 40,
+      "hemisphere_only": 24,
+      "difference": 0.015625,
+      "interval": [
+        -0.00390625,
+        0.03515625
+      ]
+    },
+    {
+      "A": 0.2,
+      "hemisphere": 0.236328125,
+      "dipole": 0.2607421875,
+      "dipole_only": 62,
+      "hemisphere_only": 37,
+      "difference": 0.0244140625,
+      "interval": [
+        -0.0048828125,
+        0.05078125
+      ]
+    },
+    {
+      "A": 0.3,
+      "hemisphere": 0.4970703125,
+      "dipole": 0.5478515625,
+      "dipole_only": 89,
+      "hemisphere_only": 37,
+      "difference": 0.05078125,
+      "interval": [
+        0.0224609375,
+        0.0859375
+      ]
+    }
+  ]
+}
