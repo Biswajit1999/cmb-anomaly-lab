@@ -83,6 +83,16 @@ The first four diagnostics are also studied jointly rather than multiplying thei
 
 __ADVANCED_RESULTS__
 
+## Can a power dipole find weaker signals?
+
+[Read the executed comparison](https://biswajit1999.github.io/cmb-anomaly-lab/notebooks/Detector_Comparison.html) · [Run in Colab](https://colab.research.google.com/github/Biswajit1999/cmb-anomaly-lab/blob/main/notebooks/Detector_Comparison.ipynb) · [Paired scores](results/detectors/paired.csv) · [Calibration and validation](results/detectors/null.csv)
+
+At A = 0.10 the power dipole detected 99 of 1,024 injected signals and the 24-axis search detected 83. The paired gain was 1.56 percentage points (95% bootstrap interval −0.39 to +3.52). Only A = 0.30 gave a pointwise interval entirely above zero. This exploratory comparison reuses the same base skies and one injection direction. Neither detector crossed its 5% threshold on the Planck map.
+
+![Detection rates and paired bootstrap intervals](results/detectors/comparison.png)
+
+Run python scripts/compare_detectors.py after the map setup to reproduce the scores. The four-cell notebook audits the archived results without downloading the FITS map.
+
 ## Results from the measured sky
 
 The map experiment uses **4,096 reference skies and 4,096 independent calibration skies**. Each is analysed under three processing choices. Native SMICA harmonics are extracted before resolution reduction; the baseline has a 5 degree beam, NSIDE=32 and a 0.95 mask-fraction threshold. Monopole and dipole are fitted on the retained pixels for every observed or simulated sky.
