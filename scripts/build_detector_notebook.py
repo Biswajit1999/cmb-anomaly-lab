@@ -30,7 +30,7 @@ from urllib.request import urlopen
 import numpy as np
 from IPython.display import Image, display
 
-base = 'https://raw.githubusercontent.com/Biswajit1999/cmb-anomaly-lab/3b21b77e21bb1512518c1a112bc544b19bf9d253/results/detectors/'
+base = 'https://raw.githubusercontent.com/Biswajit1999/cmb-anomaly-lab/4eb1c5a79afda31d69e2d0b13461ab996906a2b9/results/detectors/'
 def read(name):
     path = Path('results/detectors') / name
     if path.exists():
@@ -120,6 +120,44 @@ display(Image(data=read('direction_map.png'),width=850))"""),
 md("""## What can we detect?
 
 At A = 0.03 only the hemisphere search shows a resolved increase over its own baseline. That alone does not establish a difference between detectors. At 0.05 both respond, yet both miss about 95% of signals. At 0.10 the original one-direction gap of 1.56 points falls to 0.22 points on average in this fresh sample. Only at 0.30 does the dipole have a resolved advantage after baseline subtraction. No direction-specific discovery or physical amplitude estimate follows from these simulations.""")])
+book.cells.extend([
+md(r"""## A filtered quadratic detector
+
+The earlier tests use local temperature variance. Here we weight modes by their expected smoothed power. For projected temperature $T$ on retained pixels, let $y=wT$ with a tapered mask $w$. The score vector is
+
+$$q=\sum_p \hat n_p y_p (Fy)_p,\qquad F_\ell=(C_\ell W_\ell^2)^{-1}\quad (12\leq\ell\leq64).$$
+
+Other weights vanish. The taper is the clipped 10° Gaussian-smoothed mask raised to the fourth power. This harmonic filter approximates inverse covariance weighting on the cut sky. The [simulation code](https://github.com/Biswajit1999/cmb-anomaly-lab/blob/4eb1c5a79afda31d69e2d0b13461ab996906a2b9/scripts/filtered_scan.py) fits the vector mean and covariance on 1,024 skies, then calibrates its Mahalanobis distance on 4,096 separate skies. The same four projected fields used above produce all injected scores through quadratic forms. Twelve direct calculations check the shortcut."""),
+code("""with np.load(BytesIO(read('filtered.npz')),allow_pickle=False) as data:
+    decisions = data['hits']
+    cal = data['calibration']
+    observed = data['observed'].item()
+    np.testing.assert_allclose(data['thresholds'][-1], thresholds(cal))
+    np.testing.assert_allclose(data['lon'],angles[:,0])
+    np.testing.assert_allclose(data['lat'],angles[:,1])
+print('Planck score, threshold, upper-tail p', observed, thresholds(cal),
+      (1+np.sum(cal>=observed))/(len(cal)+1))
+assert decisions.shape == (4096,10,48,3)
+assert np.all(decisions[:,0]==decisions[:,0,:1])
+rates = decisions.mean(axis=2)
+print('Amplitude, hemisphere, dipole, filtered (%)')
+print(np.round(np.c_[a,100*rates.mean(0)],3))"""),
+md("""## Paired sensitivity on fresh skies
+
+The three detectors see the same 4,096 new skies at every direction and amplitude. Subtract each detector's zero-signal rate within each sky. Compare the filtered gain with each earlier gain at nine nonzero amplitudes. The approximate simultaneous 95% intervals use a Bonferroni correction for 18 comparisons, conditional on fitted parameters and thresholds."""),
+code("""gains = rates[:,1:]-rates[:,:1]
+delta = gains[:,:,2:]-gains[:,:,:2]
+mean = delta.mean(0)
+margin = norm.isf(.025/18)*delta.std(0,ddof=1)/np.sqrt(len(delta))
+limits = np.stack([mean-margin,mean+margin],axis=-1)
+np.testing.assert_allclose(limits,json.loads(read('filtered.json'))['gain_intervals'])
+print('Amplitude, lower and upper bounds in percentage points for both comparisons')
+print(np.round(np.c_[a[1:],100*limits.reshape(9,4)],3))
+directional = decisions.mean(0)
+np.testing.assert_allclose(directional.reshape(-1,3),
+    np.loadtxt(read('filtered_rates.csv').splitlines(),delimiter=',',skiprows=1)[:,3:])
+display(Image(data=read('filtered.png'),width=850))"""),
+md("""At 0.03 the filtered gain exceeds both alternatives on average. At 0.05 the filtered detector still misses about 91% of injections. Its detection frequency ranges from 6.37% to 12.96% across the 48 directions. The comparison uses ideal Gaussian skies with modulation applied after smoothing. Real foregrounds and noise could change the benefit of upweighting small scales. The Planck score has an upper-tail probability of 0.251 under this model.""")])
 NotebookClient(book, kernel_name='python3', timeout=120).execute(cwd=str(root))
 path = root/'notebooks/Detector_Comparison.ipynb'
 nb.write(book, path)

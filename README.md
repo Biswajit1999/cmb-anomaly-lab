@@ -96,11 +96,15 @@ At A = 0.10 the power dipole detected 99 of 1,024 injected signals and the 24-ax
 
 ![Detection rates and paired bootstrap intervals](results/detectors/comparison.png)
 
-Run python scripts/compare_detectors.py after the map setup to reproduce the scores. The seven-cell notebook audits the archived results without downloading the FITS map.
+Run python scripts/compare_detectors.py after the map setup to reproduce the scores. The nine-cell notebook audits the archived results without downloading the FITS map.
 
 ### Weak signals across 48 directions
 
 On 4,096 fresh skies, the hemisphere search and power dipole detected 5.36% and 5.51% of signals at A = 0.05. Both rose above their own false-alarm rates. The difference in gains cleared zero only at A = 0.30 across 36 simultaneous comparisons. See the [direction map](results/detectors/direction_map.png), [rates](results/detectors/direction_rates.csv) and [intervals](results/detectors/direction_summary.json). Run `python scripts/direction_scan.py` followed by `python scripts/summarize_directions.py` to reproduce this extension.
+
+### Filtered quadratic detector
+
+At A = 0.05 the new detector recovered 8.85% of injections across 48 directions, compared with 5.96% and 6.06% for the two earlier searches on the same 4,096 fresh skies. Its advantage over both baselines was resolved from 0.03 upward. [Directional rates](results/detectors/filtered_rates.csv) · [Intervals](results/detectors/filtered.json) · [Python](scripts/filtered_scan.py)
 
 ## Results from the measured sky
 
@@ -175,7 +179,7 @@ An executed-environment version snapshot is in [requirements-lock.txt](requireme
 
 The notebook pins the scientific code to commit `47282e0e5f2b1c63f2bdbae87c213a453d133a8e` so later website edits do not change its experiment. In a fresh Colab session, its setup cell clones that revision. The original 2 GB map remains downloadable from the official archive; the site serves generated outputs rather than mirroring it.
 
-The advanced notebook independently pins `ec7803de36dd44bb7ebb08cc10412f9ac8055ef1`. Run `python scripts/execute_notebook.py --notebook Planck_CMB_Advanced_Inference` to execute its 13 cells; add `--export-only` to refresh the HTML while preserving outputs. `scripts/build_advanced_notebook.py` creates an unexecuted notebook pinned to the current commit, so do not run it as a routine website build. The release combines 39 executed code cells across three notebooks.
+The advanced notebook independently pins `ec7803de36dd44bb7ebb08cc10412f9ac8055ef1`. Run `python scripts/execute_notebook.py --notebook Planck_CMB_Advanced_Inference` to execute its 13 cells; add `--export-only` to refresh the HTML while preserving outputs. `scripts/build_advanced_notebook.py` creates an unexecuted notebook pinned to the current commit, so do not run it as a routine website build. The release combines 41 executed code cells across three notebooks.
 
 Install notebook tooling with `python -m pip install -e '.[notebook]'`. `scripts/execute_notebook.py` executes and saves every cell; after newer commits it uses an isolated pinned checkout. `--export-only` preserves executed outputs and rebuilds the HTML view. `scripts/build_notebook.py` regenerates the source notebook and clears its saved outputs, so follow it with execution before publishing.
 

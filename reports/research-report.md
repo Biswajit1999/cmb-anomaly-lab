@@ -425,6 +425,35 @@ At 0.03 the hemisphere gain clears zero while the dipole gain does not. The dete
 
 Reproduce with scripts/direction_scan.py and scripts/summarize_directions.py. Detector_Comparison.ipynb independently computes the intervals from the archived decisions. Simulation seed 7481301.
 
+## 21 / A filtered search for weak modulation
+
+A dipole modulation couples nearby angular modes. To give lower-variance modes more weight, we filter the projected temperature after tapering the mask. The taper is the clipped mask smoothed with a 10° Gaussian beam and raised to the fourth power. Write y for the tapered field and W for the original beam and pixel window.
+
+$$
+q=\sum_p \hat n_p y_p(Fy)_p,\qquad F_\ell=(C_\ell W_\ell^2)^{-1},\quad 12\leq\ell\leq64
+$$
+
+We zero other multipoles. This approximates inverse covariance weighting on the masked sky. We use the covariance distance from section 19 with a fresh 1,024-sky fit and 4,096-sky calibration. The Planck score is 1.984 against a 3.029 cutoff, with upper-tail probability 0.251.
+
+![Mean detection rates and the 48 individual directions at amplitude 0.05. The direction index follows the published CSV order.](../results/detectors/filtered.png)
+
+| Amplitude | 24 axes | Power dipole | Filtered |
+| --- | --- | --- | --- |
+| 0.000 | 4.86% | 4.91% | 5.20% |
+| 0.010 | 4.98% | 5.06% | 5.22% |
+| 0.020 | 5.09% | 5.19% | 5.61% |
+| 0.030 | 5.29% | 5.37% | 6.35% |
+| 0.050 | 5.96% | 6.06% | 8.85% |
+| 0.075 | 7.34% | 7.43% | 14.75% |
+| 0.100 | 9.30% | 9.39% | 24.67% |
+| 0.150 | 15.03% | 15.51% | 56.71% |
+| 0.200 | 23.80% | 24.87% | 85.59% |
+| 0.300 | 49.89% | 51.99% | 99.68% |
+
+Each detector sees the same 4,096 fresh skies. We subtract each sky’s zero-signal decisions before comparing average gains. Approximate simultaneous 95% intervals cover 18 comparisons across nine amplitudes and two alternatives, holding calibration fixed. At 0.03 both lower bounds exceed zero. At 0.05 the filtered gain exceeds the hemisphere gain by 1.77 to 3.31 points and the dipole gain by 1.70 to 3.29 points.
+
+The filtered rate ranges from 6.37% to 12.96% at 0.05. The simulation uses ideal CMB skies and post-smoothing modulation. Noise and foregrounds may affect the weighting. Reproduce with scripts/filtered_scan.py and scripts/filtered_results.py. Seed 917346.
+
 ## References and research provenance
 
 A focused reading guide with reading-depth labels, caveats and primary-source links is provided in docs/literature-review.md. The following references anchor this report; inclusion is not endorsement of every interpretation.
