@@ -12,7 +12,7 @@ md(r"""# Can a power dipole detect weaker signals?
 
 At amplitude 0.10 the dipole caught 16 more signals across 1,024 matched skies. Is that gain distinguishable from simulation noise?
 
-This notebook recomputes the comparison from archived scores. [Run in Colab](https://colab.research.google.com/github/Biswajit1999/cmb-anomaly-lab/blob/main/notebooks/Detector_Comparison.ipynb) or [inspect the map pipeline](https://github.com/Biswajit1999/cmb-anomaly-lab/blob/35291f0f6ed728b0b35ba0b42e11c5e2a1db7e29/scripts/compare_detectors.py). To regenerate the scores from verified SMICA data, follow the repository's map setup and run `python scripts/compare_detectors.py`.
+This notebook recomputes the comparison from archived scores. [Run in Colab](https://colab.research.google.com/github/Biswajit1999/cmb-anomaly-lab/blob/main/notebooks/Detector_Comparison.ipynb) or [inspect the map pipeline](https://github.com/Biswajit1999/cmb-anomaly-lab/blob/3b21b77e21bb1512518c1a112bc544b19bf9d253/scripts/compare_detectors.py). To regenerate the scores from verified SMICA data, follow the repository's map setup and run `python scripts/compare_detectors.py`.
 
 ## Why square the field?
 For a smoothed isotropic field with variance $\sigma^2$, modulation along $\hat p$ changes the expected power before masking and projection,
@@ -30,7 +30,7 @@ from urllib.request import urlopen
 import numpy as np
 from IPython.display import Image, display
 
-base = 'https://raw.githubusercontent.com/Biswajit1999/cmb-anomaly-lab/35291f0f6ed728b0b35ba0b42e11c5e2a1db7e29/results/detectors/'
+base = 'https://raw.githubusercontent.com/Biswajit1999/cmb-anomaly-lab/3b21b77e21bb1512518c1a112bc544b19bf9d253/results/detectors/'
 def read(name):
     path = Path('results/detectors') / name
     if path.exists():
@@ -80,6 +80,46 @@ for a,gain,(lo,hi) in zip(amps,d.mean(0)-h.mean(0),ci):
 display(Image(data=read('comparison.png'),width=850))"""),
 md("""## What the comparison supports
 At 0.10 the interval crosses zero. At 0.30 the gain is 5.08 percentage points, with a pointwise interval of 2.25 to 8.59 points. Only the strongest tested signal has an interval entirely above zero. These exploratory comparisons reuse the original simulations and cover one Galactic direction (225°, −27°) after 5° smoothing. The intervals omit uncertainty in the reference fit and any adjustment for scanning amplitudes. Realistic noise and foreground residuals could change performance. Neither observed score crosses its own 5% threshold. Weak detection power limits what we can exclude.""")])
+book.cells.extend([
+md("""## Does sensitivity depend on sky direction?
+
+We froze the two cutoffs and fitted covariance from the first study. We drew 4,096 independent Gaussian skies (seed 7481301), then reused each sky across 48 rotated HEALPix pixel centres and ten amplitudes. Antipodes reverse the sign of the injected modulation. The blind tests never receive its direction. [Map simulation code](https://github.com/Biswajit1999/cmb-anomaly-lab/blob/3b21b77e21bb1512518c1a112bc544b19bf9d253/scripts/direction_scan.py)
+
+Projection is linear. Projecting the four maps $T, n_xT, n_yT, n_zT$ once per sky lets us evaluate every modulated second moment with a four-dimensional quadratic form. The generator checks 15 cases against direct pixel calculations. Here we recompute the statistics from the archived binary decisions."""),
+code("""from io import BytesIO
+from scipy.stats import norm
+with np.load(BytesIO(read('directions.npz')), allow_pickle=False) as z:
+    hits, angles, a = z['hits'], np.c_[z['lon'],z['lat']], z['amplitudes']
+    np.testing.assert_allclose(cuts,z['thresholds'])
+assert np.all(hits[:,0] == hits[:,0,:1])
+per_sky = hits.mean(axis=2)
+power = per_sky.mean(axis=0)
+print('A       hemisphere   dipole')
+for amp,(h,d) in zip(a,power):
+    print(f'{amp:.3f}     {h:.2%}      {d:.2%}')"""),
+md(r"""## How much survives the false-alarm correction?
+
+Average the 48 decisions within sky $i$ before computing a standard error. For each nonzero amplitude compare both detectors with their own zero-signal controls, compare their raw rates, and compare their gains. For each contrast $X$ use $\bar X \pm z_{1-0.05/(2\times36)}s_X/\sqrt{4096}$. These approximate Bonferroni intervals span 36 contrasts, conditional on the original calibration. This exploratory family was defined after inspecting rates."""),
+code("""lift = per_sky-per_sky[:,:1]
+x = np.dstack([lift, per_sky[:,:,1]-per_sky[:,:,0], lift[:,:,1]-lift[:,:,0]])[:,1:]
+mid = x.mean(0)
+radius = norm.isf(.025/36)*x.std(0,ddof=1)/np.sqrt(len(x))
+bounds = np.stack([mid,mid-radius,mid+radius],axis=-1)
+np.testing.assert_allclose(bounds,json.loads(read('direction_summary.json'))['intervals'])
+for name, low in zip(['Hemisphere gain','Dipole gain','Raw gap','Gain difference'],bounds[:,:,1].T):
+    print(name, 'positive lower bound at', a[1:][low>0])
+display(Image(data=read('weak_signals.png'),width=850))"""),
+md("""## Inspect the direction map
+
+The points are trial directions in Galactic coordinates. The colours show detection frequency. Mask geometry, detector response and simulation noise can all contribute to the spread. The extremes are descriptive and selected from 48 positions."""),
+code("""idx = np.flatnonzero(np.isclose(a,.10))[0]
+direction_rates = hits[:,idx].mean(0)
+for label, col in zip(['Hemisphere','Dipole'], direction_rates.T):
+    print(label, f'{col.min():.2%} to {col.max():.2%}')
+display(Image(data=read('direction_map.png'),width=850))"""),
+md("""## What can we detect?
+
+At A = 0.03 only the hemisphere search shows a resolved increase over its own baseline. That alone does not establish a difference between detectors. At 0.05 both respond, yet both miss about 95% of signals. At 0.10 the original one-direction gap of 1.56 points falls to 0.22 points on average in this fresh sample. Only at 0.30 does the dipole have a resolved advantage after baseline subtraction. No direction-specific discovery or physical amplitude estimate follows from these simulations.""")])
 NotebookClient(book, kernel_name='python3', timeout=120).execute(cwd=str(root))
 path = root/'notebooks/Detector_Comparison.ipynb'
 nb.write(book, path)

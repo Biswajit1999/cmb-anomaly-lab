@@ -90,7 +90,7 @@ def table(headers, rows, widths):
     t = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT")
     t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), PALE),
         ("LINEBELOW", (0, 0), (-1, 0), .7, BLUE), ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 5), ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4 if len(rows)==10 else 5), ("TOPPADDING", (0, 0), (-1, -1), 6),
         ("LINEBELOW", (0, 1), (-1, -1), .3, colors.HexColor("#dbe3e8"))]))
     story.extend([t, Spacer(1, 10)])
     md.append("| " + " | ".join(headers) + " |")
@@ -105,7 +105,7 @@ def pvalue(key):
 
 text("CMB Anomaly Lab", "title")
 text("Five questions about the largest patterns in the oldest light", "h1")
-text("Biswajit Jana | Research report v0.3.0 | 9 November 2026", "h2")
+text("Biswajit Jana | Research report Directional sensitivity supplement", "h2")
 text("Spectra, measured skies, transfer physics and conditional morphology experiments.", "small")
 text("Original Planck data. Mathematical physics. Reproducible simulation.")
 figure("results/maps/planck_fullsky.png", "ESA / Planck Collaboration SMICA measurements, rendered in a blue-orange palette by Biswajit Jana. Unmasked display; the statistical analysis uses a confidence mask.", 250)
@@ -193,7 +193,7 @@ page("08 / Interpretation and validation")
 text("The live scientific disagreement", "h2")
 text("Jones and collaborators emphasize rare joint tails of four map-based anomaly classes and argue that the anomalies deserve a physical explanation. Guth and Namjoo challenge the significance assigned after test selection and the identification of spectrum anomalies with anisotropy. Their papers motivate explicit search calibration here. Our smaller spectral experiment does not adjudicate their full dispute. [14, 15]")
 text("Validation actually performed", "h2")
-text("The 28 numerical tests cover units, integration, cosmic-variance moments, quadrupole probabilities, parity, tail calibration, batch consistency, cancellation derivatives, nuisance projection, pixel-pair powers, dense covariance, primordial limits, likelihood algebra, conditional EE, fixed-power moments, Haar isotropy, rotation conservation, simultaneous coverage and injection response. Production runs record seeds, hashes and software versions. Independent checks include 100,000 additional spectra, 2,048 baseline maps and the held-out sets in the conditional extension.")
+text("The original 28 numerical tests cover units, integration, cosmic-variance moments, quadrupole probabilities, parity, tail calibration, batch consistency, cancellation derivatives, nuisance projection, pixel-pair powers, dense covariance, primordial limits, likelihood algebra, conditional EE, fixed-power moments, Haar isotropy, rotation conservation, simultaneous coverage and injection response. Production runs record seeds, hashes and software versions. Independent checks include 100,000 additional spectra, 2,048 baseline maps and the held-out sets in the conditional extension.")
 text("Material limits", "h2")
 text("The spectral null omits mask coupling; the new map null explicitly includes the selected mask and projection. Both omit foreground/noise realizations and cosmological-parameter uncertainty. Conditioning uses an exact plug-in C2 estimate. A spectral power deficit alone does not imply a preferred direction. Binomial intervals are not a complete uncertainty budget. Different instruments observe the same cosmic sample.")
 text("Completed extensions", "h2")
@@ -289,6 +289,24 @@ table(['Injected A','Detection fraction','95% counting interval','Median axis er
 text("The zero-amplitude row checks false alarms on data independent of the threshold calibration. Higher-amplitude rows measure power at one fixed direction; the same underlying skies make rows correlated. The estimated axis is unsigned and discretized. A failure to reject is not an exclusion limit on modulation amplitude, especially where recovery is weak.")
 text("Reproduce this extension",'h2')
 text("Run scripts/analyze_conditional.py and scripts/validate_conditional.py, or execute all 13 code cells in Planck_CMB_Advanced_Inference.ipynb. The saved notebook includes real-data outputs, three comparison maps and the full simulation execution. Local Python execution is documented; Google Colab compatibility does not imply execution on Google's infrastructure.",'small')
+
+page("19 / Weak signals across the sky")
+text("We compare the 24-axis hemisphere search with a dipole fitted to squared residual temperatures. The latter measures a continuous gradient in power. Fit an intercept and three slopes on retained pixels, then divide the slopes by mean squared temperature. For the resulting vector b we use a covariance-weighted distance.")
+equation(r'D^2=(b-\bar b)^T\Sigma^{-1}(b-\bar b)')
+text("The original 1,024 reference skies determine the mean and covariance. Separate calibration on 4,096 skies sets nominal 5% cutoffs of 0.32887 and 2.85405. The measured SMICA scores are 0.31085 and 2.60944, with upper-tail probabilities 0.0820 and 0.0876. Both searches remain blind to injection direction.")
+figure('results/detectors/weak_signals.png','Left, mean detection rates and nominal 5% threshold level. Right, gain above each zero-signal control with simultaneous approximate 95% intervals. Points are offset horizontally for clarity.',160)
+scan=json.loads((ROOT/'results/detectors/direction_summary.json').read_text())
+table(['Amplitude','24 axes','Power dipole','Dipole minus 24 axes (points)'],[[f'{a:.3f}', f'{h:.2%}',f'{d:.2%}',f'{100*(d-h):+.2f}'] for a,(h,d) in zip(scan['amplitudes'],scan['rates'])],[88,85,105,237])
+text("At A = 0.05 both detectors respond above their own false-alarm rates. Even so, each misses about 95% of injected signals. A measurable change across thousands of trials gives little assurance of detection in one sky.", "small")
+page("20 / What changes with direction?")
+figure('results/detectors/direction_map.png','Detection frequency for injections at A = 0.10. Galactic longitude increases to the left. Each point represents the same 4,096 skies with a different modulation direction.',205)
+text("At A = 0.10 the hemisphere search spans 6.96–10.67% and the dipole spans 7.37–11.01%. Their average difference is 0.22 percentage points. The original single direction gave 1.56 points on a different sample. Selected extremes include simulation noise. This design cannot isolate the mask from detector geometry.")
+text("How we preserved the pairing","h2")
+text("We rotated 48 HEALPix NSIDE 2 centres away from the search grid. For each fresh Gaussian sky we applied ten amplitudes after 5° smoothing. Four projected fields (temperature and its products with three Cartesian coordinates) span all injections. Quadratic forms give the variances and slopes. Fifteen direct pixel calculations checked this shortcut.")
+equation(r'X_i(A)=\frac{1}{48}\sum_{j=1}^{48}[I_{ij}(A)-I_{ij}(0)]')
+text("I denotes a threshold crossing. We average within each sky before estimating standard errors across 4,096 independent skies. We considered both gains, the raw detector difference and the difference of gains at nine nonzero amplitudes. Approximate 95% Bonferroni intervals use the normal quantile at 1 − 0.05/72. This exploratory family was chosen after viewing rates. The reference fit and calibration are held fixed.")
+text("At 0.03 the hemisphere gain clears zero while the dipole gain does not. The detectors do not differ clearly there. Only at 0.30 does the baseline-adjusted dipole advantage clear zero. These results concern a toy signal on ideal skies. Foreground residuals, noise and uncertainty in the thresholds remain outside the intervals.")
+text("Reproduce with scripts/direction_scan.py and scripts/summarize_directions.py. Detector_Comparison.ipynb independently computes the intervals from the archived decisions. Simulation seed 7481301.", "small")
 
 page("References and research provenance")
 text("A focused reading guide with reading-depth labels, caveats and primary-source links is provided in docs/literature-review.md. The following references anchor this report; inclusion is not endorsement of every interpretation.")

@@ -2,7 +2,7 @@
 
 ## Five questions about the largest patterns in the oldest light
 
-### Biswajit Jana | Research report v0.3.0 | 9 November 2026
+### Biswajit Jana | Research report Directional sensitivity supplement
 
 Spectra, measured skies, transfer physics and conditional morphology experiments.
 
@@ -157,7 +157,7 @@ Jones and collaborators emphasize rare joint tails of four map-based anomaly cla
 
 ### Validation actually performed
 
-The 28 numerical tests cover units, integration, cosmic-variance moments, quadrupole probabilities, parity, tail calibration, batch consistency, cancellation derivatives, nuisance projection, pixel-pair powers, dense covariance, primordial limits, likelihood algebra, conditional EE, fixed-power moments, Haar isotropy, rotation conservation, simultaneous coverage and injection response. Production runs record seeds, hashes and software versions. Independent checks include 100,000 additional spectra, 2,048 baseline maps and the held-out sets in the conditional extension.
+The original 28 numerical tests cover units, integration, cosmic-variance moments, quadrupole probabilities, parity, tail calibration, batch consistency, cancellation derivatives, nuisance projection, pixel-pair powers, dense covariance, primordial limits, likelihood algebra, conditional EE, fixed-power moments, Haar isotropy, rotation conservation, simultaneous coverage and injection response. Production runs record seeds, hashes and software versions. Independent checks include 100,000 additional spectra, 2,048 baseline maps and the held-out sets in the conditional extension.
 
 ### Material limits
 
@@ -377,6 +377,53 @@ The zero-amplitude row checks false alarms on data independent of the threshold 
 ### Reproduce this extension
 
 Run scripts/analyze_conditional.py and scripts/validate_conditional.py, or execute all 13 code cells in Planck_CMB_Advanced_Inference.ipynb. The saved notebook includes real-data outputs, three comparison maps and the full simulation execution. Local Python execution is documented; Google Colab compatibility does not imply execution on Google's infrastructure.
+
+## 19 / Weak signals across the sky
+
+We compare the 24-axis hemisphere search with a dipole fitted to squared residual temperatures. The latter measures a continuous gradient in power. Fit an intercept and three slopes on retained pixels, then divide the slopes by mean squared temperature. For the resulting vector b we use a covariance-weighted distance.
+
+$$
+D^2=(b-\bar b)^T\Sigma^{-1}(b-\bar b)
+$$
+
+The original 1,024 reference skies determine the mean and covariance. Separate calibration on 4,096 skies sets nominal 5% cutoffs of 0.32887 and 2.85405. The measured SMICA scores are 0.31085 and 2.60944, with upper-tail probabilities 0.0820 and 0.0876. Both searches remain blind to injection direction.
+
+![Left, mean detection rates and nominal 5% threshold level. Right, gain above each zero-signal control with simultaneous approximate 95% intervals. Points are offset horizontally for clarity.](../results/detectors/weak_signals.png)
+
+| Amplitude | 24 axes | Power dipole | Dipole minus 24 axes (points) |
+| --- | --- | --- | --- |
+| 0.000 | 4.10% | 4.57% | +0.46 |
+| 0.010 | 4.17% | 4.51% | +0.33 |
+| 0.020 | 4.35% | 4.61% | +0.25 |
+| 0.030 | 4.63% | 4.80% | +0.17 |
+| 0.050 | 5.36% | 5.51% | +0.15 |
+| 0.075 | 6.75% | 7.01% | +0.26 |
+| 0.100 | 8.79% | 9.01% | +0.22 |
+| 0.150 | 14.89% | 15.44% | +0.56 |
+| 0.200 | 24.10% | 25.04% | +0.95 |
+| 0.300 | 50.16% | 51.91% | +1.75 |
+
+At A = 0.05 both detectors respond above their own false-alarm rates. Even so, each misses about 95% of injected signals. A measurable change across thousands of trials gives little assurance of detection in one sky.
+
+## 20 / What changes with direction?
+
+![Detection frequency for injections at A = 0.10. Galactic longitude increases to the left. Each point represents the same 4,096 skies with a different modulation direction.](../results/detectors/direction_map.png)
+
+At A = 0.10 the hemisphere search spans 6.96–10.67% and the dipole spans 7.37–11.01%. Their average difference is 0.22 percentage points. The original single direction gave 1.56 points on a different sample. Selected extremes include simulation noise. This design cannot isolate the mask from detector geometry.
+
+### How we preserved the pairing
+
+We rotated 48 HEALPix NSIDE 2 centres away from the search grid. For each fresh Gaussian sky we applied ten amplitudes after 5° smoothing. Four projected fields (temperature and its products with three Cartesian coordinates) span all injections. Quadratic forms give the variances and slopes. Fifteen direct pixel calculations checked this shortcut.
+
+$$
+X_i(A)=\frac{1}{48}\sum_{j=1}^{48}[I_{ij}(A)-I_{ij}(0)]
+$$
+
+I denotes a threshold crossing. We average within each sky before estimating standard errors across 4,096 independent skies. We considered both gains, the raw detector difference and the difference of gains at nine nonzero amplitudes. Approximate 95% Bonferroni intervals use the normal quantile at 1 − 0.05/72. This exploratory family was chosen after viewing rates. The reference fit and calibration are held fixed.
+
+At 0.03 the hemisphere gain clears zero while the dipole gain does not. The detectors do not differ clearly there. Only at 0.30 does the baseline-adjusted dipole advantage clear zero. These results concern a toy signal on ideal skies. Foreground residuals, noise and uncertainty in the thresholds remain outside the intervals.
+
+Reproduce with scripts/direction_scan.py and scripts/summarize_directions.py. Detector_Comparison.ipynb independently computes the intervals from the archived decisions. Simulation seed 7481301.
 
 ## References and research provenance
 

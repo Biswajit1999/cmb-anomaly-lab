@@ -91,7 +91,11 @@ At A = 0.10 the power dipole detected 99 of 1,024 injected signals and the 24-ax
 
 ![Detection rates and paired bootstrap intervals](results/detectors/comparison.png)
 
-Run python scripts/compare_detectors.py after the map setup to reproduce the scores. The four-cell notebook audits the archived results without downloading the FITS map.
+Run python scripts/compare_detectors.py after the map setup to reproduce the scores. The seven-cell notebook audits the archived results without downloading the FITS map.
+
+### Weak signals across 48 directions
+
+On 4,096 fresh skies, the hemisphere search and power dipole detected 5.36% and 5.51% of signals at A = 0.05. Both rose above their own false-alarm rates. The difference in gains cleared zero only at A = 0.30 across 36 simultaneous comparisons. See the [direction map](results/detectors/direction_map.png), [rates](results/detectors/direction_rates.csv) and [intervals](results/detectors/direction_summary.json). Run `python scripts/direction_scan.py` followed by `python scripts/summarize_directions.py` to reproduce this extension.
 
 ## Results from the measured sky
 
@@ -163,7 +167,7 @@ An executed-environment version snapshot is in [requirements-lock.txt](requireme
 
 The notebook pins the scientific code to commit `47282e0e5f2b1c63f2bdbae87c213a453d133a8e` so later website edits do not change its experiment. In a fresh Colab session, its setup cell clones that revision. The original 2 GB map remains downloadable from the official archive; the site serves generated outputs rather than mirroring it.
 
-The advanced notebook independently pins `ec7803de36dd44bb7ebb08cc10412f9ac8055ef1`. Run `python scripts/execute_notebook.py --notebook Planck_CMB_Advanced_Inference` to execute its 13 cells; add `--export-only` to refresh the HTML while preserving outputs. `scripts/build_advanced_notebook.py` creates an unexecuted notebook pinned to the current commit, so do not run it as a routine website build. The release combines 32 executed code cells across two notebooks.
+The advanced notebook independently pins `ec7803de36dd44bb7ebb08cc10412f9ac8055ef1`. Run `python scripts/execute_notebook.py --notebook Planck_CMB_Advanced_Inference` to execute its 13 cells; add `--export-only` to refresh the HTML while preserving outputs. `scripts/build_advanced_notebook.py` creates an unexecuted notebook pinned to the current commit, so do not run it as a routine website build. The release combines 39 executed code cells across three notebooks.
 
 Install notebook tooling with `python -m pip install -e '.[notebook]'`. `scripts/execute_notebook.py` executes and saves every cell; after newer commits it uses an isolated pinned checkout. `--export-only` preserves executed outputs and rebuilds the HTML view. `scripts/build_notebook.py` regenerates the source notebook and clears its saved outputs, so follow it with execution before publishing.
 
@@ -171,7 +175,7 @@ The static website is packaged by `scripts/package_site.py`, checked by `scripts
 
 ## Validation and numerical limits
 
-- **28 numerical tests:** analytic distributions, quadrature, projection invariance, pixel-pair addition theorem, dense-covariance closure, harmonic sampling, likelihood algebra, conditional polarization, fixed-power harmonic moments, Haar isotropy, rotation invariance, simultaneous coverage and injection response.
+- **33 numerical tests:** analytic distributions, quadrature, projection invariance, pixel-pair addition theorem, dense-covariance closure, harmonic sampling, likelihood algebra, conditional polarization, fixed-power harmonic moments, Haar isotropy, rotation invariance, simultaneous coverage and injection response.
 - **18,432 new null/randomization realizations**, split into reference, calibration and held-out validation sets under three distinct hypotheses; **5,120 paired injected maps** measure detector sensitivity. [Validation](results/conditional/validation.json).
 - **100,000 additional spectra** with an independent seed reproduce the primary spectral probabilities; see [validation](results/validation.json).
 - **2,048 additional maps** independently check baseline map tail probabilities; see [extension validation](results/extension_validation.json).
